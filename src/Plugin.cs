@@ -1,4 +1,6 @@
 using BepInEx;
+using ValeriusYADM.DungeonSystem;
+using ValeriusYADM.EWP;
 using HarmonyLib;
 using Jotunn.Managers;
 using Jotunn.Utils;
@@ -9,48 +11,46 @@ namespace ValeriusYADM
     [BepInDependency(Jotunn.Main.ModGuid)]
     [BepInDependency("valerius.locationgenerator")]
     [BepInDependency("valerius.uicomponents")]
-    [BepInDependency("PrefabBaker", BepInDependency.DependencyFlags.SoftDependency)]
-    [BepInDependency("expand_world_prefabs", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("expand_world_prefabs")]
     [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal static BepInEx.Logging.ManualLogSource Log { get; private set; }
         private Harmony harmony;
-        private bool preparing, blueprintsReady;
 
         private void Awake()
         {
             Log = Logger;
-            EwpScripts.Install();
+            try { Locations.Load(); }
+            catch (System.Exception ex)
+            {
+                Log.LogError("Cannot load dungeon definitions: " + ex);
+                return;
+            }
+            Integration.InstallScripts();
+
             harmony = new Harmony(ModIdentity.Guid);
             harmony.PatchAll();
-            PrefabManager.OnVanillaPrefabsAvailable += PrepareBlueprints;
+
+            PrefabManager.OnVanillaPrefabsAvailable += RegisterBlueprints;
             ZoneManager.OnVanillaLocationsAvailable += RegisterLocations;
         }
 
-        private void PrepareBlueprints()
+        private void RegisterBlueprints()
         {
-            if (preparing || blueprintsReady) return;
-            preparing = true;
-            Baking.Prepare(() =>
-            {
-                if (this == null) return;
-                EwpBlueprints.Install(harmony);
-                blueprintsReady = true;
-                preparing = false;
-                RegisterLocations();
-            });
+            Integration.Install(harmony);
+            RegisterLocations();
         }
 
         private void RegisterLocations()
         {
-            // The new blueprint API validates networked prefabs against ZNetScene.
-            if (blueprintsReady && ZNetScene.instance != null) Locations.Register();
+            if (Integration.IsInstalled && ZNetScene.instance != null)
+                Locations.Register();
         }
 
         private void OnDestroy()
         {
-            PrefabManager.OnVanillaPrefabsAvailable -= PrepareBlueprints;
+            PrefabManager.OnVanillaPrefabsAvailable -= RegisterBlueprints;
             ZoneManager.OnVanillaLocationsAvailable -= RegisterLocations;
             harmony?.UnpatchSelf();
         }

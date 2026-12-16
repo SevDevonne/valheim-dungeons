@@ -1,10 +1,10 @@
 using System;
 using HarmonyLib;
+using UnityEngine;
 
-namespace ValeriusYADM
+namespace ValeriusYADM.Blueprints
 {
-    [HarmonyPatch(typeof(WearNTear), "Awake")]
-    internal static class ProtectedHealth
+    internal static class State
     {
         // Stable Valheim ZDO hashes, verified against the original Arena capture.
         private const int MaxHealth = -1362169683; // WearNTear.m_health
@@ -17,10 +17,14 @@ namespace ValeriusYADM
             (Action<WearNTear, float, bool>)Delegate.CreateDelegate(typeof(Action<WearNTear, float, bool>),
                 AccessTools.Method(typeof(WearNTear), "SetHealthVisual", new[] { typeof(float), typeof(bool) }));
 
-        [HarmonyPostfix, HarmonyPriority(Priority.Last)]
-        private static void Postfix(WearNTear __instance)
+        [HarmonyPatch(typeof(WearNTear), "Awake")]
+        private static class WearAwake
         {
-            Restore(__instance, __instance.GetComponent<ZNetView>()?.GetZDO());
+            [HarmonyPostfix, HarmonyPriority(Priority.Last)]
+            private static void Postfix(WearNTear __instance)
+            {
+                Restore(__instance, __instance.GetComponent<ZNetView>()?.GetZDO());
+            }
         }
 
         // Location Generator applies captured data in its ZNetView.Awake postfix.
@@ -32,7 +36,11 @@ namespace ValeriusYADM
             [HarmonyAfter("valerius.locationgenerator")]
             private static void Postfix(ZNetView __instance)
             {
-                Restore(__instance.GetComponent<WearNTear>(), __instance.GetZDO());
+                ZDO zdo = __instance.GetZDO();
+                if (zdo == null) return;
+                string encoded = __instance.GetComponent<InitialData>()?.EncodedData;
+                if (!string.IsNullOrEmpty(encoded) && zdo.IsOwner()) Loader.Data.Read(encoded).Apply(zdo);
+                Restore(__instance.GetComponent<WearNTear>(), zdo);
             }
         }
 
@@ -46,6 +54,10 @@ namespace ValeriusYADM
             HealthPercentage(wear) = 1f;
             // ZNetView.Awake may run before WearNTear.Awake. The latter also restores the visuals.
             if (View(wear) != null) SetHealthVisual(wear, 1f, false);
+        }
+        public sealed class InitialData : MonoBehaviour
+        {
+            public string EncodedData;
         }
     }
 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dungeons>
+  <Shared>
+    <Generation
+      biome="Meadows"
+      quantity="1"
+      minDistance="1000"
+      maxDistance="9000"
+      minSpacing="500"
+      maxTerrainDelta="10"
+      minAltitude="5"
+      randomRotation="true"
+      iconPlaced="true" />
+    <Terrain smoothTerrain="true" />
+  </Shared>
+
+  <Dungeon id="Arena">
+    <Generation verticalOffset="-2.8" />
+    <Terrain
+      platformRadius="105"
+      protectionRadius="150"
+      vegetationRadius="105"
+      clutterRadius="105" />
+  </Dungeon>
+
+  <Dungeon id="Vault" enabled="false" />
+  <Dungeon id="Necropolis" enabled="false" />
+  <Dungeon id="Labrinth" enabled="false" />
+  <Dungeon id="SoulSpire" enabled="false" />
+  <Dungeon id="Village" enabled="false" />
+  <Dungeon id="WorldsEdge" enabled="false" />
+</Dungeons>

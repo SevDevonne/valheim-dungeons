@@ -12,6 +12,7 @@
     <EnableDefaultItems>false</EnableDefaultItems>
   </PropertyGroup>
   <Import Project="$(MSBuildProjectDirectory)/.build/Config/ModConfig.generated.props" Condition="Exists('$(MSBuildProjectDirectory)/.build/Config/ModConfig.generated.props')" />
+  <Import Project="src/EmbeddedAssets.targets" />
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <EmbeddedResource Include="src/**/*.xml">

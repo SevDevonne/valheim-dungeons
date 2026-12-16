@@ -28,7 +28,7 @@
   data: bool, yadmArenaRequested, true
   injectData: true
   spawn:
-  - prefab: ArenaDungeon
+  - prefab: Arena_Interior
     pos: 0, 0, 5000
     triggerRules: false
 
@@ -96,12 +96,18 @@
 - prefab: DungeonEntrance
   type: poke, yadm-arena-service
   filter: string, yadmEntranceRole, ArenaExterior
-  bannedObjects:
+  poke:
   - prefab: sign
     offset: 1, -2, 0
     maxDistance: 1
     maxHeight: 1
     filter: bool, yadmArenaSign, true
+    pars: yadm-arena-remove-legacy-sign
+
+- prefab: DungeonEntrance
+  type: poke, yadm-arena-service
+  filter: string, yadmEntranceRole, ArenaExterior
+  condition: <string_valeriusEntranceDestination=missing> = missing
   poke:
   - self: true
     pars: yadm-arena-pair
@@ -109,16 +115,21 @@
 - prefab: DungeonEntrance
   type: poke, yadm-arena-service
   filter: string, yadmEntranceRole, ArenaExterior
-  condition: <string_valeriusEntranceDestination=missing> = missing
-  objects:
-  - prefab: sign
-    offset: 1, -2, 0
+  bannedObjects:
+  - prefab: ValeriusDungeonMarker
+    offset: -4.165, 70.078, 5078.154
     maxDistance: 1
     maxHeight: 1
-    filter: bool, yadmArenaSign, true
+    filter: bool, yadmArenaManaged, true
   poke:
   - self: true
     pars: yadm-arena-pair
+
+- prefab: sign
+  type: poke, yadm-arena-remove-legacy-sign
+  filter: bool, yadmArenaSign, true
+  remove: true
+  triggerRules: false
 
 # Marker uses the interior entrance's rotation and sits 2m below its pivot.
 - prefab: DungeonEntrance
@@ -136,21 +147,6 @@
     data: yadmArenaMarker
     triggerRules: true
 
-# Reset / difficulty selection is available outside the dungeon.
-- prefab: DungeonEntrance
-  type: poke, yadm-arena-linked
-  filter: string, yadmEntranceRole, ArenaExterior
-  bannedObjects:
-  - prefab: sign
-    offset: 1, -2, 0
-    maxDistance: 1
-    maxHeight: 1
-    filter: bool, yadmArenaSign, true
-  spawn:
-  - prefab: sign
-    pos: 1, -2, 0
-    data: yadmArenaSignData
-
 - name: yadmArenaMarker
   persistent: true
   strings:
@@ -162,19 +158,6 @@
   - yadmArenaDifficulty, 1
   - yadmArenaRun, 1
   - yadmArenaRemaining, 0
-
-- name: yadmArenaSignData
-  persistent: true
-  strings:
-  - text, Arena Difficulty
-  bools:
-  - yadmArenaSign, true
-  floats:
-  - yadmArenaAnchorX, <par1>
-  - yadmArenaAnchorZ, <par2>
-  - yadmArenaAnchorY, <sub_<par3>_2>
-  ints:
-  - yadmArenaDifficulty, 1
 
 # Floor and exit transforms are fixed, relative to the dungeon marker.
 - prefab: ValeriusDungeonMarker
@@ -218,7 +201,7 @@
     - int, yadmArenaStage, 2;7
     pars: yadm-arena-tick, <par1>
 
-# An explicit reset from the sign. The server RPC also verifies occupancy.
+# An explicit reset from the entrance. The server RPC also verifies occupancy.
 - type: custom, yadm-arena-reset
   poke:
   - prefab: ValeriusDungeonMarker
@@ -226,7 +209,7 @@
     maxHeight: 1
     limit: 1
     filter: bool, yadmArenaManaged, true
-    pars: yadm-arena-reset, <par1>, <par2>, <par3>, <par4>
+    pars: yadm-arena-reset, <par1>
 
 - prefab: ValeriusDungeonMarker
   type: poke, yadm-arena-reset
@@ -243,12 +226,6 @@
     maxHeight: 200
     filter: string, yadmArenaId, <x> <z> <y>
     pars: yadm-arena-cleanup
-  - prefab: sign
-    position: <par2>, <par3>, <par4>
-    maxDistance: 1
-    maxHeight: 1
-    filter: bool, yadmArenaSign, true
-    pars: yadm-arena-sign-level, <max_<par1>_0>
   - self: true
     pars: yadm-arena-restore
     delay: 1
@@ -258,13 +235,6 @@
   - yadmArenaStage, 9
   - yadmArenaRemaining, 0
   - yadmArenaRun, <add_<int_yadmArenaRun=1>_1>
-
-- prefab: sign
-  type: poke, yadm-arena-sign-level
-  filter: bool, yadmArenaSign, true
-  condition: <par1> > 0
-  data: int, yadmArenaDifficulty, <par1>
-  injectData: true
 
 - prefab: Greyling, Troll
   type: poke, yadm-arena-cleanup
@@ -300,7 +270,7 @@
     maxHeight: 200
     filter: string, yadmArenaComponent, floor
   spawn:
-  - prefab: ArenaDungeonFloor
+  - prefab: Arena_Floor
     pos: -10.071, 80.200, 1.704
     rot: -112.572, 0, 0
     triggerRules: false
@@ -320,7 +290,7 @@
     maxHeight: 200
     filter: string, yadmArenaComponent, exit
   spawn:
-  - prefab: ArenaDungeonExit
+  - prefab: Arena_Exit
     pos: 9.478, 31.770, 2.220
     rot: -0.070, 0, 0
     triggerRules: false
