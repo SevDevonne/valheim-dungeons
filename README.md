@@ -1,0 +1,11 @@
+# YADM location registration
+
+Merge `src/` and `assets/` into the YADM project. Keep its generic build.cmd and csproj. Use the supplied example to fill the existing private ModConfig.jsonc, retaining your own paths and identity if already established. The build script packages assets next to the DLL. Install Location Generator in the same test profile first. Add its actual Thunderstore package identifier to Package dependencies before publication (publisher identifier not supplied).
+
+Put the real Arena.blueprint, Vault.blueprint, and Necropolis.blueprint in assets/Locations/. Names in Locations.xml must match. Add further Location elements to register more dungeons. No new C# classes are necessary. The XML settings are loaded when Jotunn exposes vanilla locations; restart to apply edits. Use a new test world for initial generation.
+
+Normal, baked and hybrid blueprints share the same parser. PlanBuild is not a runtime requirement. For baked blueprints, install Prefab Baker and place the matching BakedPrefab_*.flex files in the existing BepInEx/PrefabBakerBakes/ directory on the server and clients; this is the path verified in the supplied Baker source. Bundled FLEX discovery is not implemented by this patch. Other modded prefabs must also be registered before location registration. A missing file or prefab skips that location with an error, not a partial build.
+
+The local blueprint origin is used unchanged; verticalOffset is an optional adjustment. Arena uses known exterior and vegetation radii. Its platform radius, all other generation numbers, and the Vault/Necropolis settings are provisional; adjust to actual geometry and intended biomes. Vault and Necropolis have terrain shaping and custom vegetation clearing disabled until their footprints are known. These are overworld location templates, not dungeon instances, portals, or encounter/reset logic.
+
+The parser uses the same record and typed ZDO format as YAMM. Initial data application uses a location-template component and a ZNetView.Awake postfix; actual native location cloning, ZDO initialization timing, scale persistence, and structural stability require in-game testing. This patch has not been compiled against the local game DLLs. Do not use a production world until these tests pass.

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Locations>
+  <!-- Arena -->
+  <Location name="YADM_Arena" blueprint="Arena/Arena.blueprint" enabled="true" verticalOffset="-2.8">
+    <Generation biome="Meadows" quantity="1" minDistance="1000" maxDistance="9000" minSpacing="500" maxTerrainDelta="30" minAltitude="1" randomRotation="true" iconPlaced="true" />
+    <Terrain exteriorRadius="150" platformRadius="105" protectionRadius="150" vegetationRadius="105" clutterRadius="105" smoothTerrain="true" />
+    <Baking
+      alwaysBake=""
+      neverBake="DungeonEntrance,ValeriusDungeonMarker"
+      bakeSnow="true"
+      bakeInteractibles="true"
+      bakeRocks="true"
+      bakeVegetation="false"
+      bakeItemStands="true"
+      bakeLights="true"
+      bakeFireplaces="true"
+      bakeDoors="false"
+      bakeContainers="false"
+      bakeBeds="true"
+      bakeCraftingStations="true"
+      bakeAnimatedDecorations="true" />
+  </Location>
+
+  <!-- Vault -->
+  <Location name="YADM_Vault" blueprint="Locations/Vault.blueprint" enabled="false" verticalOffset="0">
+    <Generation biome="Meadows" quantity="1" minDistance="1000" maxDistance="9000" minSpacing="500" maxTerrainDelta="30" minAltitude="1" randomRotation="true" iconPlaced="true" />
+    <Terrain exteriorRadius="75" platformRadius="0" protectionRadius="0" vegetationRadius="0" smoothTerrain="false" />
+  </Location>
+
+  <!-- Necropolis -->
+  <Location name="YADM_Necropolis" blueprint="Locations/Necropolis.blueprint" enabled="false" verticalOffset="0">
+    <Generation biome="Meadows" quantity="1" minDistance="1000" maxDistance="9000" minSpacing="500" maxTerrainDelta="30" minAltitude="1" randomRotation="true" iconPlaced="true" />
+    <Terrain exteriorRadius="75" platformRadius="0" protectionRadius="0" vegetationRadius="0" smoothTerrain="false" />
+  </Location>
+</Locations>

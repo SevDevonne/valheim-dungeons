@@ -1,0 +1,21 @@
+{
+  "Mod name": "ValeriusYADM",
+  "Mod display name": "Yet Another Dungeon Mod",
+  "Mod GUID": "valerius.yadm",
+  "Mod version": "0.1.0",
+  "Mod package name": "ValeriusYADM",
+  "Mod description": "Blueprint-driven dungeon locations.",
+  "Mod website": "",
+  "Package dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360",
+    "ValheimModding-Jotunn-2.30.3"
+  ],
+  "DLL references": [
+    "Jotunn.dll",
+    "assembly_utils.dll",
+    "SoftReferenceableAssets.dll",
+    "ValeriusLocationGenerator.dll"
+  ],
+  "Valheim Path": "",
+  "Mod profile path": ""
+}
